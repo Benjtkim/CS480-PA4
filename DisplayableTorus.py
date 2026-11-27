@@ -87,6 +87,34 @@ class DisplayableTorus(Displayable):
 
         # if doing texcoords: we need to pad one more row for both nsides and rings, to assign correct texture coord to them
         self.vertices = np.zeros(0)
+        v_data = []
+        r_axial = (innerRadius + outerRadius) / 2
+        radius = (outerRadius - innerRadius) / 2
+        for phi in np.linspace(-math.pi, math.pi, nsides):
+            current_side = []
+            for theta in np.linspace(-math.pi, math.pi, rings):
+                x = (r_axial + radius * math.cos(phi)) * math.cos(theta)
+                y = (r_axial + radius * math.cos(phi)) * math.sin(theta)
+                z = radius * math.sin(phi)
+                vertex = [x, y, z, 0, 0, 0, *color, 0, 0]
+                current_side.append(vertex)
+            v_data.append(current_side)
+
+        tri_data = []
+        for side in range(nsides - 1):
+            next_side = side + 1
+            for ring in range(rings - 1):
+                    next_ring = (ring + 1)
+                    # tri 1: LL, UR, UL
+                    tri_data.append(v_data[side][ring])
+                    tri_data.append(v_data[next_side][next_ring])
+                    tri_data.append(v_data[next_side][ring])
+                    # tri 2: LL LR, UR
+                    tri_data.append(v_data[side][ring])
+                    tri_data.append(v_data[side][next_ring])
+                    tri_data.append(v_data[next_side][next_ring])
+
+        self.vertices = np.array(tri_data)
 
         self.indices = np.zeros(0)
 

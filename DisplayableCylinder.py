@@ -75,6 +75,55 @@ class DisplayableCylinder(Displayable):
         self.color = color
 
         self.vertices = np.zeros(0)
+
+        v_data = []
+        self.vertices = np.zeros(0)
+        bottom_center = [0, -height / 2, 0, 0, 0, 0, *color, 0, 0]
+        top_center = [0, height / 2, 0, 0, 0, 0, *color, 0, 0]
+        for u in np.linspace(-height / 2, height / 2, sides):
+            current_stack = []
+            for theta in np.linspace(-math.pi, math.pi, sides):
+                x = radius * math.cos(theta)
+                y = u
+                z = radius * math.sin(theta)
+                vertex = [x, y, z, 0, 0, 0, *color, 0, 0]
+                current_stack.append(vertex)
+            v_data.append(current_stack)
+
+        tri_data = []
+        for stack in range(sides - 1):
+            next_stack = stack + 1
+
+            for slice in range(sides - 1):
+                next_slice = slice + 1
+
+                # triangle 1: LL, UL, UR
+                tri_data.append(v_data[stack][slice])
+                tri_data.append(v_data[next_stack][slice])
+                tri_data.append(v_data[next_stack][next_slice])
+
+                # triangle 2: LL, UR, LR
+                tri_data.append(v_data[stack][slice])
+                tri_data.append(v_data[next_stack][next_slice])
+                tri_data.append(v_data[stack][next_slice])
+
+        for slice in range(sides - 1):
+            next_slice = slice + 1
+
+            # bottom triangle: LR, UPPER, LL
+            tri_data.append(v_data[0][next_slice])
+            tri_data.append(bottom_center)
+            tri_data.append(v_data[0][slice])
+
+            # top triangle: originally had the direction as listed
+            # but it didn't work, so I swapped to this
+            # must be because the normal is in the opposite direction?
+            tri_data.append(v_data[sides - 1][slice])
+            tri_data.append(top_center)
+            tri_data.append(v_data[sides - 1][next_slice])
+
+        self.vertices = np.array(tri_data)
+        
         self.indices = np.zeros(0)
 
     def draw(self) -> None:

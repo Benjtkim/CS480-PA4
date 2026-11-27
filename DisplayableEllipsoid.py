@@ -91,7 +91,33 @@ class DisplayableEllipsoid(Displayable):
         # if doing texcoords: will need to pad one more column for slice seam,
         # to assign correct texture coord
         self.vertices = np.zeros(0)
+        v_data = []
+    
+        for phi in np.linspace(-math.pi / 2, math.pi / 2, stacks):
+            current_stack= []
+            for theta in np.linspace(-math.pi, math.pi, slices + 1):
+                x = radiusX * math.cos(phi) * math.cos(theta)
+                y = radiusY * math.cos(phi) * math.sin(theta)
+                z = radiusZ * math.sin(phi)
+                vertex = [x, y, z, 0, 0, 0, *color, 0, 0]
+                current_stack.append(vertex)
+            v_data.append(current_stack)
 
+        tri_data = []
+        for stack in range(stacks - 1):
+            next_stack  = stack + 1
+            for slice in range(slices):
+                next_slice = (slice + 1)
+                # tri 1: LL, UR, UL
+                tri_data.append(v_data[stack][slice])
+                tri_data.append(v_data[next_stack][next_slice])
+                tri_data.append(v_data[next_stack][slice])
+                # tri 2: LL LR, UR
+                tri_data.append(v_data[stack][slice])
+                tri_data.append(v_data[stack][next_slice])
+                tri_data.append(v_data[next_stack][next_slice])
+
+        self.vertices = np.array(tri_data)
         self.indices = np.zeros(0)
 
     def draw(self) -> None:
