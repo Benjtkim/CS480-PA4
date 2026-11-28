@@ -117,6 +117,22 @@ void main()
         //   * Incorporate a fixed amount of ambient illumination (sceneAmbient) as a property of
         //   each scene (TODO 5).
 
+        vec4 illumination = sceneAmbient * material.ambient;
+        
+        for (int i=0; i<MAX_LIGHT_NUM; i+=1) {
+            vec3 N = normalize(vNormal);
+            vec3 L = normalize(light[i].position - vPos);
+            if (dot(N, L) > 0) {
+                illumination += material.diffuse * light[i].color * dot(N, L);
+            }
+
+            vec3 V = normalize(viewPosition - vPos);
+            vec3 R = normalize(2 * (dot(N, L)) * N - L);
+            if (dot(N, L) > 0 && dot(V, R) > 0) {
+                illumination += material.specular * light[i].color * pow(dot(V, R), material.highlight);
+            }
+
+        }
         
         ////////// TODO 4: Set up lights
         // Requirements:
@@ -127,7 +143,7 @@ void main()
         //   that allow the user to toggle on/off specular, diffuse, and ambient with keys S, D, A.
 
 
-        results[ri] = result;
+        results[ri] = illumination;
         ri+=1;
     }
     

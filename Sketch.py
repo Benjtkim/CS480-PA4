@@ -411,6 +411,7 @@ class Sketch(CanvasBase):
             self.update()
         if keycode in [wx.WXK_RIGHT]:
             # TODO 5: go to the next scene
+            # self.switchScene(SceneTwo(self.shaderProg))
             self.update()
         if keycode in [wx.WXK_UP]:
             self.Interrupt_Scroll(1)
