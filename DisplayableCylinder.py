@@ -13,6 +13,7 @@ from Point import Point
 import numpy as np
 import ColorType
 import math
+import copy
 try:
     import OpenGL
 
@@ -78,8 +79,8 @@ class DisplayableCylinder(Displayable):
 
         v_data = []
         self.vertices = np.zeros(0)
-        bottom_center = [0, -height / 2, 0, 0, 0, 0, *color, 0, 0]
-        top_center = [0, height / 2, 0, 0, 0, 0, *color, 0, 0]
+        bottom_center = [0, -height / 2, 0, 0, -1, 0, *color, 0, 0]
+        top_center = [0, height / 2, 0, 0, 1, 0, *color, 0, 0]
         for u in np.linspace(-height / 2, height / 2, sides):
             current_stack = []
             for theta in np.linspace(-math.pi, math.pi, sides):
@@ -114,16 +115,32 @@ class DisplayableCylinder(Displayable):
             next_slice = slice + 1
 
             # bottom triangle: LR, UPPER, LL
-            tri_data.append(v_data[0][next_slice])
+            bot_vertex1 = copy.deepcopy(v_data[0][next_slice])
+            bot_vertex1[3] = 0
+            bot_vertex1[4] = -1
+            bot_vertex1[5] = 0
+            tri_data.append(bot_vertex1)
             tri_data.append(bottom_center)
-            tri_data.append(v_data[0][slice])
+            bot_vertex3 = copy.deepcopy(v_data[0][slice])
+            bot_vertex3[3] = 0
+            bot_vertex3[4] = -1
+            bot_vertex3[5] = 0
+            tri_data.append(bot_vertex3)
 
             # top triangle: originally had the direction as listed
             # but it didn't work, so I swapped to this
             # must be because the normal is in the opposite direction?
-            tri_data.append(v_data[sides - 1][slice])
+            top_vertex1 = copy.deepcopy(v_data[sides - 1][slice])
+            top_vertex1[3] = 0
+            top_vertex1[4] = 1
+            top_vertex1[5] = 0
+            tri_data.append(top_vertex1)
             tri_data.append(top_center)
-            tri_data.append(v_data[sides - 1][next_slice])
+            top_vertex3 = copy.deepcopy(v_data[sides - 1][next_slice])
+            top_vertex3[3] = 0
+            top_vertex3[4] = 1
+            top_vertex3[5] = 0
+            tri_data.append(top_vertex3)
 
         self.vertices = np.array(tri_data)
 

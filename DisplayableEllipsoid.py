@@ -99,9 +99,9 @@ class DisplayableEllipsoid(Displayable):
                 x = radiusX * math.cos(phi) * math.cos(theta)
                 y = radiusY * math.cos(phi) * math.sin(theta)
                 z = radiusZ * math.sin(phi)
-                normCoord1 = -1 * radiusY * radiusZ * math.cos(phi) * math.cos(phi) * math.cos(theta)
-                normCoord2 = -1 * radiusX * radiusZ * math.cos(phi) * math.cos(phi) * math.sin(theta)
-                normCoord3 = -1 * radiusX * radiusY * math.sin(phi) * math.cos(phi)
+                normCoord1 = radiusY * radiusZ * math.cos(phi) * math.cos(phi) * math.cos(theta)
+                normCoord2 = radiusX * radiusZ * math.cos(phi) * math.cos(phi) * math.sin(theta)
+                normCoord3 = radiusX * radiusY * math.sin(phi) * math.cos(phi)
                 vertex = [x, y, z, normCoord1, normCoord2, normCoord3, *color, 0, 0]
                 current_stack.append(vertex)
             v_data.append(current_stack)

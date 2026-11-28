@@ -96,7 +96,7 @@ class DisplayableTorus(Displayable):
                 x = (r_axial + radius * math.cos(phi)) * math.cos(theta)
                 y = (r_axial + radius * math.cos(phi)) * math.sin(theta)
                 z = radius * math.sin(phi)
-                common_factor = -1 * radius * (r_axial + radius * math.cos(phi))
+                common_factor = radius * (r_axial + radius * math.cos(phi))
                 normCoord1 = common_factor * math.cos(phi) * math.cos(theta)
                 normCoord2 = common_factor * math.cos(phi) * math.sin(theta)
                 normCoord3 = common_factor * math.sin(phi)
