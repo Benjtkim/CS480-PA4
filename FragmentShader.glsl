@@ -153,8 +153,11 @@ void main()
         //   (i.e. the rgb values come from the xyz components of the normal). The value for each dimension in 
         //   vertex normal will be in the range -1 to 1. You will need to offset and rescale them to the 
         //   range 0 to 1.
-        
-        results[ri] = vec4(0.5, 0.5, 0.5, 1.0);
+
+        float first = vNormal.x * 0.5 + 0.5;
+        float second = vNormal.y * 0.5 + 0.5;
+        float third = vNormal.z * 0.5 + 0.5;
+        results[ri] = vec4(first, second, third, 1.0);
         ri+=1;
     }
     

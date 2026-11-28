@@ -93,7 +93,10 @@ class DisplayableSphere(Displayable):
                     x = radius * math.cos(phi) * math.cos(theta)
                     y = radius * math.cos(phi) * math.sin(theta)
                     z = radius * math.sin(phi)
-                    vertex = [x, y, z, 0, 0, 0, *color, 0, 0]
+                    normCoord1 = math.cos(phi) * math.cos(theta)
+                    normCoord2 = math.cos(phi) * math.sin(theta)
+                    normCoord3 = math.sin(phi)
+                    vertex = [x, y, z, normCoord1, normCoord2, normCoord3, *color, 0, 0]
                     current_stack.append(vertex)
             v_data.append(current_stack)
 
@@ -112,12 +115,27 @@ class DisplayableSphere(Displayable):
                     tri_data.append(v_data[next_stack][next_slice])
 
         self.vertices = np.array(tri_data)
-        self.indices = np.zeros(0)
+        unique_verticies = []
+        index_data = []
+        vertex_map = {}
+
+        for i in range(len(self.vertices)):
+            vertex = tuple(self.vertices[i])
+
+            if vertex in vertex_map:
+                index_data.append(vertex_map[vertex])
+            else:
+                vertex_map[vertex] = len(unique_verticies)
+                index_data.append(len(unique_verticies))
+                unique_verticies.append(self.vertices[i])
+        self.vertices = np.array(unique_verticies)
+
+        self.indices = np.array(index_data)
 
     def draw(self) -> None:
         self.vao.bind()
         # TODO 1.2 is here: once self.indices is filled in, call self.ebo.draw() instead of self.vbo.draw()
-        self.vbo.draw()
+        self.ebo.draw()
         self.vao.unbind()
 
     def initialize(self) -> None:

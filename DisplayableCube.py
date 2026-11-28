@@ -123,12 +123,27 @@ class DisplayableCube(Displayable):
         # TODO 1.2: construct an EBO (self.indices) for the cube, then remove the duplicated
         # vertex data from self.vertices. Each corner still needs one copy per face, since the
         # normals differ across the cube's sharp edges.
-        self.indices = np.array([])
+        unique_verticies = []
+        index_data = []
+        vertex_map = {}
+
+        for i in range(len(self.vertices)):
+            vertex = tuple(self.vertices[i])
+
+            if vertex in vertex_map:
+                index_data.append(vertex_map[vertex])
+            else:
+                vertex_map[vertex] = len(unique_verticies)
+                index_data.append(len(unique_verticies))
+                unique_verticies.append(self.vertices[i])
+        self.vertices = np.array(unique_verticies)
+
+        self.indices = np.array(index_data)
 
     def draw(self) -> None:
         self.vao.bind()
         # TODO 1.2 is here: once self.indices is filled in, call self.ebo.draw() instead of self.vbo.draw()
-        self.vbo.draw()
+        self.ebo.draw()
         self.vao.unbind()
 
     def initialize(self) -> None:
