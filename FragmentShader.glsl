@@ -116,23 +116,6 @@ void main()
         //   in your calculations. The vertex color (vColor) should NOT contribute to the result.
         //   * Incorporate a fixed amount of ambient illumination (sceneAmbient) as a property of
         //   each scene (TODO 5).
-
-        vec4 illumination = sceneAmbient * material.ambient;
-        
-        for (int i=0; i<MAX_LIGHT_NUM; i+=1) {
-            vec3 N = normalize(vNormal);
-            vec3 L = normalize(light[i].position - vPos);
-            if (dot(N, L) > 0) {
-                illumination += material.diffuse * light[i].color * dot(N, L);
-            }
-
-            vec3 V = normalize(viewPosition - vPos);
-            vec3 R = normalize(2 * (dot(N, L)) * N - L);
-            if (dot(N, L) > 0 && dot(V, R) > 0) {
-                illumination += material.specular * light[i].color * pow(dot(V, R), material.highlight);
-            }
-
-        }
         
         ////////// TODO 4: Set up lights
         // Requirements:
@@ -142,6 +125,34 @@ void main()
         //   * In the Sketch.py file Interrupt_Keyboard method (see TODO 4 there), bind keyboard interfaces
         //   that allow the user to toggle on/off specular, diffuse, and ambient with keys S, D, A.
 
+        vec4 I_amb = sceneAmbient * material.ambient;
+        vec4 I_diff = vec4(0.0, 0.0, 0.0, 0.0);
+        vec4 I_spec = vec4(0.0, 0.0, 0.0, 0.0);
+        
+        for (int i=0; i<MAX_LIGHT_NUM; i+=1) {
+            vec3 normal = normalize(vNormal);
+            vec3 light_direction = normalize(light[i].position - vPos);
+            vec3 v_obj = normalize(vPos - light[i].position);
+            vec3 v_l = normalize(light[i].spotDirection);
+            float ang_atten = pow(dot(v_obj, v_l), light[i].spotAngularExponent);
+            bool inside_spotlight = false;
+            if (dot(v_obj, v_l) >= cos(light[i].spotAngleLimit)) {
+                inside_spotlight = true;
+            }
+
+            if (dot(normal, light_direction) > 0 && inside_spotlight) {
+                I_diff += pow(ang_atten, 2.0) * material.diffuse * light[i].color * dot(normal, light_direction);
+            }
+
+            vec3 view_direction = normalize(viewPosition - vPos);
+            vec3 reflection_vector = normalize(2 * (dot(normal, light_direction)) * normal - light_direction);
+            if (dot(normal, light_direction) > 0 && dot(view_direction, reflection_vector) > 0 && inside_spotlight) {
+                I_spec += pow(ang_atten, 2.0) * material.specular * light[i].color * 
+                pow(dot(view_direction, reflection_vector), material.highlight);
+            }
+        }
+
+        vec4 illumination = I_amb + I_diff + I_spec;
 
         results[ri] = illumination;
         ri+=1;
