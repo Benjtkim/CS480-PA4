@@ -126,34 +126,61 @@ void main()
         //   that allow the user to toggle on/off specular, diffuse, and ambient with keys S, D, A.
 
         vec4 I_amb = sceneAmbient * material.ambient;
-        vec4 I_diff = vec4(0.0, 0.0, 0.0, 0.0);
-        vec4 I_spec = vec4(0.0, 0.0, 0.0, 0.0);
-        
-        for (int i=0; i<MAX_LIGHT_NUM; i+=1) {
-            vec3 normal = normalize(vNormal);
-            vec3 light_direction = normalize(light[i].position - vPos);
-            vec3 v_obj = normalize(vPos - light[i].position);
-            vec3 v_l = normalize(light[i].spotDirection);
-            float ang_atten = pow(dot(v_obj, v_l), light[i].spotAngularExponent);
-            bool inside_spotlight = false;
-            if (dot(v_obj, v_l) >= cos(light[i].spotAngleLimit)) {
-                inside_spotlight = true;
-            }
+        vec4 I_diff = vec4(0.0);
+        vec4 I_spec = vec4(0.0);
 
-            if (dot(normal, light_direction) > 0 && inside_spotlight) {
-                I_diff += pow(ang_atten, 2.0) * material.diffuse * light[i].color * dot(normal, light_direction);
-            }
+        vec3 normal = normalize(vNormal);
+        vec3 view_direction = normalize(viewPosition - vPos);
 
-            vec3 view_direction = normalize(viewPosition - vPos);
+        for (int i=0; i < MAX_LIGHT_NUM; i+=1) {
+            
+            vec3 light_direction;
+            if (light[i].infiniteOn) {
+                light_direction = normalize(-light[i].infiniteDirection);
+            } else {
+                light_direction = normalize(light[i].position - vPos);
+            }
             vec3 reflection_vector = normalize(2 * (dot(normal, light_direction)) * normal - light_direction);
-            if (dot(normal, light_direction) > 0 && dot(view_direction, reflection_vector) > 0 && inside_spotlight) {
-                I_spec += pow(ang_atten, 2.0) * material.specular * light[i].color * 
-                pow(dot(view_direction, reflection_vector), material.highlight);
+
+            if (light[i].infiniteOn || (!light[i].infiniteOn && !light[i].spotOn)) {
+                if (dot(normal, light_direction) > 0) {
+                    I_diff += material.diffuse * light[i].color * dot(normal, light_direction);
+                }
+
+                if (dot(normal, light_direction) > 0 && dot(view_direction, reflection_vector) > 0) {
+                    I_spec += material.specular * light[i].color * pow(dot(view_direction, reflection_vector), 
+                        material.highlight);
+                }
+            }
+
+            if (light[i].spotOn) {
+                vec3 v_obj = normalize(vPos - light[i].position);
+                vec3 v_l = normalize(light[i].spotDirection);
+                if (dot(v_obj, v_l) < cos(light[i].spotAngleLimit)) {
+                    continue;
+                }
+                float distanceFromLight = length(light[i].position - vPos);
+                float rad_atten = 1.0 / (
+                    light[i].spotRadialFactor.x + 
+                    light[i].spotRadialFactor.y * distanceFromLight + 
+                    light[i].spotRadialFactor.z * distanceFromLight * distanceFromLight
+                );
+                float ang_atten = pow(dot(v_obj, v_l), light[i].spotAngularExponent);
+
+                if (dot(normal, light_direction) > 0) {
+                    I_diff += rad_atten * ang_atten * material.diffuse * light[i].color * dot(normal, light_direction);
+                }
+
+                if (dot(normal, light_direction) > 0 && dot(view_direction, reflection_vector) > 0) {
+                    I_spec += rad_atten * ang_atten * material.specular * light[i].color * 
+                    pow(dot(view_direction, reflection_vector), material.highlight);
+                }
             }
         }
 
         vec4 illumination = I_amb + I_diff + I_spec;
-
+        illumination = clamp(illumination, 0.0, 1.0);
+ 
         results[ri] = illumination;
         ri+=1;
     }

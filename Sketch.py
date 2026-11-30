@@ -148,6 +148,10 @@ class Sketch(CanvasBase):
         self.last_mouse_leftPosition = [0, 0]
         self.last_mouse_middlePosition = [0, 0]
         self.components = []
+        self.ambientOn = True
+        self.diffuseOn = True
+        self.specularOn = True
+
         self.backgroundColor = ColorType.BLUEGREEN
 
         # Image mode settings
@@ -183,6 +187,7 @@ class Sketch(CanvasBase):
         # objects, 3 different materials, and 2 lights; at least one scene must have an infinite light),
         # and make them reachable with the left/right arrow keys
         self.switchScene(SceneOne(self.shaderProg))
+        self.saveOriginalMaterials()
 
         gl.glClearColor(*self.backgroundColor, 1.0)
         gl.glClearDepth(1.0)
@@ -411,7 +416,6 @@ class Sketch(CanvasBase):
             self.update()
         if keycode in [wx.WXK_RIGHT]:
             # TODO 5: go to the next scene
-            # self.switchScene(SceneTwo(self.shaderProg))
             self.update()
         if keycode in [wx.WXK_UP]:
             self.Interrupt_Scroll(1)
@@ -450,9 +454,51 @@ class Sketch(CanvasBase):
         if chr(keycode) in "wW":
             self.WireFrameOn = not self.WireFrameOn
             print(f"Wireframe mode: {'ENABLED' if self.WireFrameOn else 'DISABLED'}")
+        if chr(keycode) in "aA":
+            self.ambientOn = not self.ambientOn
+
+            for i, comp in enumerate(self.scene.children):
+                if comp.material is not None:
+                    if self.ambientOn:
+                        comp.material.ambient = self.originalAmbient[i].copy()
+                    else:
+                        comp.material.ambient = np.array((0, 0, 0, 0))
+        if chr(keycode) in "dD":
+            self.diffuseOn = not self.diffuseOn
+
+            for i, comp in enumerate(self.scene.children):
+                if comp.material is not None:
+                    if self.diffuseOn:
+                        comp.material.diffuse = self.originalDiffuse[i].copy()
+                    else:
+                        comp.material.diffuse = np.array((0, 0, 0, 0))
+        if chr(keycode) in "sS":
+            self.specularOn = not self.specularOn
+
+            for i, comp in enumerate(self.scene.children):
+                if comp.material is not None:
+                    if self.specularOn:
+                        comp.material.specular = self.originalSpecular[i].copy()
+                    else:
+                        comp.material.specular = np.array((0, 0, 0, 0))
 
         # TODO 4 is at here: toggle the ambient, diffuse, and specular components on/off with keys A, D, S
         # TODO 5 is at here: toggle each light in the current scene on/off with keys 1, 2, 3, ...
+
+    def saveOriginalMaterials(self):
+        self.originalAmbient = []
+        self.originalDiffuse = []
+        self.originalSpecular = []
+
+        for comp in self.scene.children:
+            if comp.material is not None:
+                self.originalAmbient.append(comp.material.ambient.copy())
+                self.originalDiffuse.append(comp.material.diffuse.copy())
+                self.originalSpecular.append(comp.material.specular.copy())
+            else:
+                self.originalAmbient.append(None)
+                self.originalDiffuse.append(None)
+                self.originalSpecular.append(None)
 
 if __name__ == "__main__":
     print("This is the main entry! ")
