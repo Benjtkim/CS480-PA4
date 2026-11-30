@@ -206,6 +206,7 @@ class GLProgram:
         self.setVec4(f"""light[{lightIndex}].color""", light.color)
 
         self.setBool(f"""light[{lightIndex}].infiniteOn""", light.infiniteOn)
+        self.setBool(f"""light[{lightIndex}].currentlyOn""", light.currentlyOn)
         self.setVec3(f"""light[{lightIndex}].infiniteDirection""", light.infiniteDirection)
 
         self.setBool(f"""light[{lightIndex}].spotOn""", light.spotOn)

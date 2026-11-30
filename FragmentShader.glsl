@@ -23,7 +23,8 @@ struct Material {
 struct Light{
     vec3 position;
     vec4 color;
-    
+
+    bool currentlyOn;
     bool infiniteOn;
     vec3 infiniteDirection;
     
@@ -133,6 +134,10 @@ void main()
         vec3 view_direction = normalize(viewPosition - vPos);
 
         for (int i=0; i < MAX_LIGHT_NUM; i+=1) {
+
+            if (!light[i].currentlyOn) {
+                continue;
+            }
             
             vec3 light_direction;
             if (light[i].infiniteOn) {

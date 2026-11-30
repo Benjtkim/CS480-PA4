@@ -23,6 +23,8 @@ from GLProgram import GLProgram
 from GLBuffer import VAO, VBO, EBO, Texture
 import GLUtility
 from SceneOne import SceneOne
+from SceneTwo import SceneTwo
+from SceneThree import SceneThree
 
 try:
     import wx
@@ -413,9 +415,19 @@ class Sketch(CanvasBase):
             self.update()
         if keycode in [wx.WXK_LEFT]:
             # TODO 5: go back to the previous scene
+            if isinstance(self.scene, SceneTwo):
+                self.switchScene(SceneOne(self.shaderProg))
+            elif isinstance(self.scene, SceneThree):
+                self.switchScene(SceneTwo(self.shaderProg))
+            self.saveOriginalMaterials()
             self.update()
         if keycode in [wx.WXK_RIGHT]:
             # TODO 5: go to the next scene
+            if isinstance(self.scene, SceneOne):
+                self.switchScene(SceneTwo(self.shaderProg))
+            elif isinstance(self.scene, SceneTwo):
+                self.switchScene(SceneThree(self.shaderProg))
+            self.saveOriginalMaterials()
             self.update()
         if keycode in [wx.WXK_UP]:
             self.Interrupt_Scroll(1)
@@ -484,6 +496,16 @@ class Sketch(CanvasBase):
 
         # TODO 4 is at here: toggle the ambient, diffuse, and specular components on/off with keys A, D, S
         # TODO 5 is at here: toggle each light in the current scene on/off with keys 1, 2, 3, ...
+        if chr(keycode) in "123456789":
+            light_index = int(chr(keycode)) - 1
+
+            if light_index < len(self.scene.lights):
+                self.scene.lights[light_index].setLightOnOff()
+
+                self.shaderProg.setLight(
+                    light_index,
+                    self.scene.lights[light_index]
+                )
 
     def saveOriginalMaterials(self):
         self.originalAmbient = []

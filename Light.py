@@ -19,6 +19,7 @@ class Light:
     infiniteOn: bool = False
     infiniteDirection: np.ndarray | None
 
+    currentlyOn: bool | None
     spotOn: bool | None
     spotDirection: np.ndarray | None
     spotRadialFactor: np.ndarray | None # quadratic polynomial coeffs.
@@ -31,7 +32,10 @@ class Light:
                  spotDirection: np.ndarray | Point | None = None,
                  spotRadialFactor: np.ndarray | None = None,
                  spotAngleLimit: float | int = 30,
-                 spotAngularExponent: float | int = 1) -> None:
+                 spotAngularExponent: float | int = 1,
+                 currentlyOn: bool = True) -> None:
+
+        self.currentlyOn = currentlyOn
         # set basic light
         if position is not None:
             self.setPosition(position)
@@ -83,6 +87,9 @@ class Light:
             if position.coords.size != 3:
                 raise TypeError("position must be a size 3 Point")
             self.position = position.coords
+
+    def setLightOnOff(self) -> None:
+        self.currentlyOn = not self.currentlyOn
 
     def setInfiniteDirection(self, infiniteDirection: np.ndarray | Point) -> None:
         if (not isinstance(infiniteDirection, np.ndarray)) and (not isinstance(infiniteDirection, Point)):
