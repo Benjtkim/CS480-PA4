@@ -38,57 +38,85 @@ class SceneTwo(Scene):
         self.shapes_r = 1.25
         circle_pos = [[self.shapes_r * math.cos(theta), self.shapes_r * math.sin(theta)] for theta in np.linspace(0, 2 * math.pi, 6, endpoint = False)]
 
-        cube = Component(Point((0, 0, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.SILVER))
+        cylinder = Component(Point((-1, 0, 0)), DisplayableCylinder(shaderProg, color=ColorType.SILVER))
         m1 = Material(np.array((0.0, 0.05, 0.1, 1.0)), np.array((0, 0.3, 0.6, 1)),
                       np.array((0, 0.3, 0.6, 1.0)), 64)
-        cube.setMaterial(m1)
-        cube.renderingRouting = "lighting"
-        self.addChild(cube)
-
-        cylinder = Component(Point((circle_pos[0][0], 0, circle_pos[0][1])), DisplayableCylinder(shaderProg, color=ColorType.SILVER))
-        m_cyl = Material(np.array((0.1, 0.02, 0.01, 1.0)), np.array((0.3, 0.2, 0.1, 1)),
-                        np.array((0.3, 0.2, 0.1, 1.0)), 64)
-        cylinder.setMaterial(m_cyl)
+        cylinder.setMaterial(m1)
         cylinder.renderingRouting = "lighting"
         self.addChild(cylinder)
 
-        torus = Component(Point((circle_pos[2][0], 0, circle_pos[2][1])), DisplayableTorus(shaderProg, 0.15, 0.3, 36, 36, ColorType.SILVER))
-        m_torus = Material(np.array((0.1, 0., 0., 1.0)), np.array((0.3, 0.05, 0.05, 1)),
-                        np.array((0.3, 0.3, 0.3, 1.0)), 64)
-        torus.setMaterial(m_torus)
-        torus.setTexture(shaderProg, "./assets/marble.jpg")
-        torus.renderingRouting = "lighting"
-        self.addChild(torus)
+        cylinder2 = Component(Point((1, 0, 0)), DisplayableCylinder(shaderProg, color=ColorType.SILVER))
+        m2 = Material(np.array((0.0, 0.05, 0.1, 1.0)), np.array((0, 0.3, 0.6, 1)),
+                      np.array((0, 0.3, 0.6, 1.0)), 50)
+        cylinder2.setMaterial(m2)
+        cylinder.renderingRouting = "lighting"
+        self.addChild(cylinder2)
 
-        ellipsoid = Component(Point((circle_pos[3][0], 0, circle_pos[3][1])), DisplayableEllipsoid(shaderProg, radiusX = 0.6, radiusY=0.5, radiusZ=0.4, color=ColorType.SILVER))
-        m_ellip = Material(np.array((0.05, 0.0, 0.1, 1.0)), np.array((0.3, 0.0, 0.6, 1)),
-                              np.array((0.1, 0.0, 0.2, 1)), 4)
-        ellipsoid.setMaterial(m_ellip)
-        ellipsoid.renderingRouting = "lighting"
-        self.addChild(ellipsoid)
+        cube1 = Component(Point((-1, 1, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, color=ColorType.SILVER))
+        m_cube = Material(np.array((0.0, 0.05, 0.1, 1.0)), np.array((0, 0.3, 0.6, 1)),
+                      np.array((0, 0.3, 0.6, 1.0)), 64)
+        cube1.setMaterial(m_cube)
+        cube1.renderingRouting = "lighting"
+        self.addChild(cube1)
+
+        cube2 = Component(Point((0, 1, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube2.setMaterial(m_cube)
+        cube3 = Component(Point((1, 1, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube3.setMaterial(m_cube)
+        cube4 = Component(Point((-1, 2, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube4.setMaterial(m_cube)
+        cube5 = Component(Point((0, 2, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube5.setMaterial(m_cube)
+        cube6 = Component(Point((1, 2, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube6.setMaterial(m_cube)
+        cube7 = Component(Point((-1, 3, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube7.setMaterial(m_cube)
+        cube8 = Component(Point((0, 3, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube8.setMaterial(m_cube)
+        cube9 = Component(Point((1, 3, 0)), DisplayableCube(shaderProg, 1.0, 1.0, 1.0, ColorType.RED))
+        cube9.setMaterial(m_cube)
+        self.addChild(cube2)
+        self.addChild(cube3)
+        self.addChild(cube4)
+        self.addChild(cube5)
+        self.addChild(cube6)
+        self.addChild(cube7)
+        self.addChild(cube8)
+        self.addChild(cube9)
+
+
+        sphere = Component(Point((0, 4, 0)), DisplayableSphere(shaderProg, 0.5, 36, 36, ColorType.SILVER))
+        m_sphere = Material(np.array((0.0, 0.1, 0.05, 1.0)), np.array((0, 0.6, 0.3, 1)),
+                      np.array((0, 0.2, 0.1, 1)), 4)
+        sphere.setMaterial(m_sphere)
+        sphere.renderingRouting = "lighting"
+        self.addChild(sphere)
+
+        cylinder3 = Component(Point((-2, 2, 0)), DisplayableCylinder(shaderProg, color=ColorType.SILVER))
+        m3 = Material(np.array((0.0, 0.1, 0.05, 1.0)), np.array((0, 0.2, 0.4, 1)),
+                      np.array((0, 0.3, 0.6, 1.0)), 64)
+        cylinder3.setMaterial(m3)
+        cylinder3.renderingRouting = "lighting"
+        self.addChild(cylinder3)
+
+        cylinder3.rotate(-30, cylinder3.wAxis)
 
         m_gray = Material(np.array((0.1, 0.1, 0.1, 1.0)), np.array((0.2, 0.2, 0.2, 1)), np.array((0.2, 0.2, 0.2, 1.0)), 64)
-
-        sphere_textured = Component(Point((circle_pos[4][0], 0, circle_pos[4][1])), DisplayableSphere(shaderProg, 0.5, 36, 36, ColorType.SILVER))
-        sphere_textured.setMaterial(m_gray)
-        sphere_textured.setTexture(shaderProg, "./assets/earth.jpg")
-        sphere_textured.renderingRouting = "lighting texture"
-        self.addChild(sphere_textured)
-
-        torus_textured = Component(Point((circle_pos[5][0], 0, circle_pos[5][1])), DisplayableTorus(shaderProg, 0.15, 0.3, 36, 36, ColorType.SILVER))
-        torus_textured.setMaterial(m_gray)
-        torus_textured.setTexture(shaderProg, "./assets/marble.jpg")
-        torus_textured.renderingRouting = "lighting texture"
-        self.addChild(torus_textured)
 
         plane = Component(Point((0, -1., 0.)), DisplayableCube(shaderProg, 4, 0.1, 4, ColorType.GRAY))
         plane.setMaterial(m_gray)
         plane.renderingRouting = "lighting"
         self.addChild(plane)
 
-        # remove the following two lines if they help your scene match the test images
-        torus.rotate(90, torus.uAxis)
-        torus_textured.rotate(90, torus_textured.uAxis)
+        
+        cylinder4 = Component(Point((2, 2, 0)), DisplayableCylinder(shaderProg, color=ColorType.SILVER))
+        m3 = Material(np.array((0.0, 0.1, 0.05, 1.0)), np.array((0, 0.2, 0.4, 1)),
+                      np.array((0, 0.3, 0.6, 1.0)), 64)
+        cylinder4.setMaterial(m3)
+        cylinder4.renderingRouting = "lighting"
+        self.addChild(cylinder4)
+
+        cylinder4.rotate(30, cylinder4.wAxis)
 
         l0_pos = np.array([0., 2.0, 0.])
         l0 = Light(l0_pos, np.array([1.0, 1.0, 1.0, 1.0]), spotDirection=np.array((0.,-1.,0.)), spotAngleLimit=30, spotAngularExponent=16, spotRadialFactor=np.array((0.75, 0.05, 0.)))

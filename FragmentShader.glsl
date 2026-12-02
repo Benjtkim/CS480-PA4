@@ -161,7 +161,7 @@ void main()
             if (light[i].spotOn) {
                 vec3 v_obj = normalize(vPos - light[i].position);
                 vec3 v_l = normalize(light[i].spotDirection);
-                if (dot(v_obj, v_l) < cos(light[i].spotAngleLimit)) {
+                if (dot(v_obj, v_l) < cos(light[i].spotAngleLimit * (PI / 180))) {
                     continue;
                 }
                 float distanceFromLight = length(light[i].position - vPos);
