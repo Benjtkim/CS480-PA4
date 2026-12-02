@@ -77,16 +77,31 @@ class DisplayableCylinder(Displayable):
 
         self.vertices = np.zeros(0)
 
+        # Much of the following code for sampling points was given in discussion, so 
+        # what was left to implement was the code for the normal at each point, 
+        # the code for generating an ebo and deleting repeated points within the vbo,
+        # and the code for generating the meshes for the caps of the cylinder.
         v_data = []
         self.vertices = np.zeros(0)
+
+        # I generated the meshes for the caps of the cylinder by creating triangles
+        # out of the centers of each cap and points along the uppermost and lowermost stack/
+        # circle. The normal for the bottom and top centers should be [0, -1, 0], and 
+        # [0, 1, 0], respectively, and those should be the normals for each point on the
+        # bottom/top stack.
         bottom_center = [0, -height / 2, 0, 0, -1, 0, *color, 0, 0]
         top_center = [0, height / 2, 0, 0, 1, 0, *color, 0, 0]
+        
         for u in np.linspace(-height / 2, height / 2, sides):
             current_stack = []
             for theta in np.linspace(-math.pi, math.pi, sides):
+
+                # Set y to u instead of z so that the cylinder stands upright.
                 x = radius * math.cos(theta)
                 y = u
                 z = radius * math.sin(theta)
+
+                # Found the equations for the normal by calculating dp/du * dp/d(theta).
                 normCoord1 = radius * math.cos(theta)
                 normCoord2 = 0
                 normCoord3 = radius * math.sin(theta)
@@ -144,20 +159,38 @@ class DisplayableCylinder(Displayable):
 
         self.vertices = np.array(tri_data)
 
-        unique_verticies = []
+        # The field self.vertices will be set to unique_vertices since the list
+        # will be the vbo but filtered.
+        unique_vertices = []
+
+        # The field self.indices will be set to index_data.
         index_data = []
+
+        # Dictionary that will map each vertex to an index.
         vertex_map = {}
 
+        # Loop through each sampled vertex.
         for i in range(len(self.vertices)):
+
+            # Current vertex the program is looking at.
             vertex = tuple(self.vertices[i])
 
+            # If the vertex is already in the dictionary, append
+            # its index to index_data.
             if vertex in vertex_map:
                 index_data.append(vertex_map[vertex])
+
+            # If the vertex wasn't already in the dictionary,
+            # its index value when added to vertex_map will be 
+            # len(unique_vertices), since it hasn't been added to 
+            # unique_vertices yet. After adding it to 
+            # vertex_map, add its index to index_data
+            # and then the vertex itself to unique_vertices.
             else:
-                vertex_map[vertex] = len(unique_verticies)
-                index_data.append(len(unique_verticies))
-                unique_verticies.append(self.vertices[i])
-        self.vertices = np.array(unique_verticies)
+                vertex_map[vertex] = len(unique_vertices)
+                index_data.append(len(unique_vertices))
+                unique_vertices.append(self.vertices[i])
+        self.vertices = np.array(unique_vertices)
 
         self.indices = np.array(index_data)
 

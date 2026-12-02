@@ -90,6 +90,10 @@ class DisplayableEllipsoid(Displayable):
 
         # if doing texcoords: will need to pad one more column for slice seam,
         # to assign correct texture coord
+
+        # Much of the following code for sampling points was given in discussion, so 
+        # what was left for me to implement was the code for the normal at each point and 
+        # the code for generating an ebo and deleting repeated points within the vbo.
         self.vertices = np.zeros(0)
         v_data = []
     
@@ -99,6 +103,8 @@ class DisplayableEllipsoid(Displayable):
                 x = radiusX * math.cos(phi) * math.cos(theta)
                 y = radiusY * math.cos(phi) * math.sin(theta)
                 z = radiusZ * math.sin(phi)
+
+                # Found equations for the normal by calculating dp/d(phi) * dp/d(theta)
                 normCoord1 = radiusY * radiusZ * math.cos(phi) * math.cos(phi) * math.cos(theta)
                 normCoord2 = radiusX * radiusZ * math.cos(phi) * math.cos(phi) * math.sin(theta)
                 normCoord3 = radiusX * radiusY * math.sin(phi) * math.cos(phi)
@@ -121,20 +127,39 @@ class DisplayableEllipsoid(Displayable):
                 tri_data.append(v_data[next_stack][next_slice])
 
         self.vertices = np.array(tri_data)
-        unique_verticies = []
+
+        # The field self.vertices will be set to unique_vertices since the list
+        # will be the vbo but filtered.
+        unique_vertices = []
+
+        # The field self.indices will be set to index_data.
         index_data = []
+
+        # Dictionary that will map each vertex to an index.
         vertex_map = {}
 
+        # Loop through each sampled vertex.
         for i in range(len(self.vertices)):
+
+            # Current vertex the program is looking at.
             vertex = tuple(self.vertices[i])
 
+            # If the vertex is already in the dictionary, append
+            # its index to index_data.
             if vertex in vertex_map:
                 index_data.append(vertex_map[vertex])
+
+            # If the vertex wasn't already in the dictionary,
+            # its index value when added to vertex_map will be 
+            # len(unique_vertices), since it hasn't been added to 
+            # unique_vertices yet. After adding it to 
+            # vertex_map, add its index to index_data
+            # and then the vertex itself to unique_vertices.
             else:
-                vertex_map[vertex] = len(unique_verticies)
-                index_data.append(len(unique_verticies))
-                unique_verticies.append(self.vertices[i])
-        self.vertices = np.array(unique_verticies)
+                vertex_map[vertex] = len(unique_vertices)
+                index_data.append(len(unique_vertices))
+                unique_vertices.append(self.vertices[i])
+        self.vertices = np.array(unique_vertices)
 
         self.indices = np.array(index_data)
 

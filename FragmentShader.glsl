@@ -126,44 +126,78 @@ void main()
         //   * In the Sketch.py file Interrupt_Keyboard method (see TODO 4 there), bind keyboard interfaces
         //   that allow the user to toggle on/off specular, diffuse, and ambient with keys S, D, A.
 
+        // The final illumination value will be the sums of I_amb, 
+        // I_diff, and I_spec. I_amb can simply be set to sceneAmbient * material.ambient
+        // since it's not a value that needs to be accumulated across all the lights.
+        // I_diff and I_spec do need to be accumulated, however, so they both start off as 
+        // vec4(0.0).
+
         vec4 I_amb = sceneAmbient * material.ambient;
         vec4 I_diff = vec4(0.0);
         vec4 I_spec = vec4(0.0);
 
+        // The normal to each material as well as the view_direction doesn't depend
+        // on the lights, so they can be initialized up here.
         vec3 normal = normalize(vNormal);
+
+        // The view_direction is simply the normalized vector from
+        // vPos to viewPosition.
         vec3 view_direction = normalize(viewPosition - vPos);
 
+        // For each light, 
         for (int i=0; i < MAX_LIGHT_NUM; i+=1) {
 
+            // If the light is off, nothing should be added to I_diff 
+            // or I_spec.
             if (!light[i].currentlyOn) {
                 continue;
             }
             
+            // The direction of the light will depend on if it is or is not an infinite light.
+            // If it is an infinite light, simply normalize the direction of the given vector.
+            // If it isn't, calculate the direction as so. The light_direction and reflection vectors
+            // will be needed for each light regardless of the kind of light it is, so 
+            // calculate them here before finding the kind of light.
+
             vec3 light_direction;
             if (light[i].infiniteOn) {
-                light_direction = normalize(-light[i].infiniteDirection);
+                light_direction = normalize(light[i].infiniteDirection);
             } else {
                 light_direction = normalize(light[i].position - vPos);
             }
+
+            // Equation for the reflection vector as given in lecture.
             vec3 reflection_vector = normalize(2 * (dot(normal, light_direction)) * normal - light_direction);
 
             if (light[i].infiniteOn || (!light[i].infiniteOn && !light[i].spotOn)) {
                 if (dot(normal, light_direction) > 0) {
+
+                    // From the equations for diffuse lighting given in lecture.
                     I_diff += material.diffuse * light[i].color * dot(normal, light_direction);
                 }
 
-                if (dot(normal, light_direction) > 0 && dot(view_direction, reflection_vector) > 0) {
+                if (dot(normal, light_direction) > 0 && dot(view_direction, reflection_vector) > 0) {'
+
+                    // From the equations for specular lighting given in lecture.
                     I_spec += material.specular * light[i].color * pow(dot(view_direction, reflection_vector), 
                         material.highlight);
                 }
             }
 
             if (light[i].spotOn) {
+
+                // If the light is a spotlight, the program needs to figure out if an object
+                // is inside or outside the cone it illuminates. We do this by finding
+                // the vector from the light to the object, then the spot direction of the light,
+                // before checking to see if the cosine of the angle between them is less than 
+                // the cosine of the spotAngleLimit.
                 vec3 v_obj = normalize(vPos - light[i].position);
                 vec3 v_l = normalize(light[i].spotDirection);
                 if (dot(v_obj, v_l) < cos(light[i].spotAngleLimit * (PI / 180))) {
                     continue;
                 }
+
+                // From the equations for radial and angular attenuation given in lecture.
                 float distanceFromLight = length(light[i].position - vPos);
                 float rad_atten = 1.0 / (
                     light[i].spotRadialFactor.x + 
@@ -213,6 +247,7 @@ void main()
         //   vertex normal will be in the range -1 to 1. You will need to offset and rescale them to the 
         //   range 0 to 1.
 
+        // Simply have to get the elements and use the elements within the vNormal vector.
         float first = vNormal.x * 0.5 + 0.5;
         float second = vNormal.y * 0.5 + 0.5;
         float third = vNormal.z * 0.5 + 0.5;

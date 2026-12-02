@@ -35,6 +35,7 @@ class Light:
                  spotAngularExponent: float | int = 1,
                  currentlyOn: bool = True) -> None:
 
+        # The newly added currentlyOn field will track if a light is on/off.
         self.currentlyOn = currentlyOn
         # set basic light
         if position is not None:
@@ -88,6 +89,7 @@ class Light:
                 raise TypeError("position must be a size 3 Point")
             self.position = position.coords
 
+    # Helper function that will set a light on/off by negating the currentlyOn field.
     def setLightOnOff(self) -> None:
         self.currentlyOn = not self.currentlyOn
 

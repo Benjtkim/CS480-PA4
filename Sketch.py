@@ -150,6 +150,8 @@ class Sketch(CanvasBase):
         self.last_mouse_leftPosition = [0, 0]
         self.last_mouse_middlePosition = [0, 0]
         self.components = []
+
+        # These added fields will be used when turning off/on ambient/diffuse/specular materials.
         self.ambientOn = True
         self.diffuseOn = True
         self.specularOn = True
@@ -189,6 +191,9 @@ class Sketch(CanvasBase):
         # objects, 3 different materials, and 2 lights; at least one scene must have an infinite light),
         # and make them reachable with the left/right arrow keys
         self.switchScene(SceneOne(self.shaderProg))
+
+        # After loading in a scene, we have to save the original scene materials so that
+        # we can re-initialize them if we turn them off then on.
         self.saveOriginalMaterials()
 
         gl.glClearColor(*self.backgroundColor, 1.0)
@@ -507,6 +512,8 @@ class Sketch(CanvasBase):
                     self.scene.lights[light_index]
                 )
 
+    # Helper function that will save the original scene materials by appending copies of them onto
+    # lists.
     def saveOriginalMaterials(self):
         self.originalAmbient = []
         self.originalDiffuse = []
